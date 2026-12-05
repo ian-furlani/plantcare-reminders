@@ -1,0 +1,44 @@
+parameters:
+  - name: reminder-id
+    in: path
+    required: true
+    schema: {type: string, format: uuid}
+
+get:
+  tags: [reminders]
+  operationId: getReminder
+  summary: Get reminder by id
+  responses: 
+    '200': 
+      description: Reminder
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas/Reminder.yaml'
+    '400':
+      $ref: '../components/responses/BadRequest.yaml'
+    '404':
+      $ref: '../components/responses/NotFound.yaml'
+patch:
+  tags: [reminders]
+  operationId: updateReminderStatus
+  summary: Change reminder status to completed or dismissed
+  requestBody: 
+    required: true
+    content: 
+      application/json:
+        schema:
+          $ref: '../components/schemas/UpdateReminder.yaml'
+  responses:
+    '200': 
+      description: Reminder status updated
+      content: 
+        application/json:
+          schema:
+            $ref: '../components/schemas/Reminder.yaml'
+    '400': 
+      $ref: '../components/responses/BadRequest.yaml'
+    '404': 
+      $ref: '../components/responses/NotFound.yaml'
+    '409':
+      $ref: '../components/responses/Conflict.yaml'

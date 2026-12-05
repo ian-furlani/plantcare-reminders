@@ -8,32 +8,11 @@ info:
 servers:
   - url: http://localhost:8083/v1
     description: razvoj
+tags:
+  - name: reminders
+    description: Plantcare reminders
 paths:
   /users/reminders:
-    get:
-      #Add authentication in header when we actually configure it, for now
-      # we just return hard-coded response without authentication
-      operationId: getReminders
-      summary: Lists all reminders sent to user
-      responses: 
-        '200':
-          description: Users reminders
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/MessageList'
-                
-        '401':
-          $ref: '/components/responses/Unauthorized.yaml'
-        
-components:
-  schemas:
-    Message:
-      type: object
-      properties:
-        text: {type: string}
-        timestamp: {type: string, format: date-time} 
-    MessageList:
-      type: array
-      items:
-        $ref: '#/components/schemas/Message'
+    $ref: 'paths/reminders.yaml'
+  /users/reminders/{reminder-id}:
+    $ref: 'paths/reminders-id.yaml'
