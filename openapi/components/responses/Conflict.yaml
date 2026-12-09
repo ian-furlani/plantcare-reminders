@@ -1,0 +1,5 @@
+description: Conflict with resource status
+content:
+  application/problem+json:
+    schema:
+      $ref: '../schemas/Problem.yaml'

@@ -1,0 +1,23 @@
+get:
+  tags: [reminders]
+  operationId: getReminders
+  summary: List all reminders sent to user
+  parameters: 
+    - name: status
+      in: query
+      description: Return reminders with that status
+      schema: 
+        $ref: '../components/schemas/ReminderStatus.yaml'
+    - name: plant-id
+      in: query
+      description: Return reminders for that plant
+      schema: {type: string, format: uuid}
+  responses:
+    '200':
+      description: User reminders
+      content:
+        application/json:
+          schema: 
+            $ref: '../components/schemas/RemindersList.yaml'
+    '400':
+      $ref: '../components/responses/BadRequest.yaml'

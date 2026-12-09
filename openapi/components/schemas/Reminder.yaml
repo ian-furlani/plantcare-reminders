@@ -1,0 +1,12 @@
+type: object
+required: [id, plantId, header, status, createdAt]
+properties:
+  id: {type: string, format: uuid}
+  plantId: {type: string, format: uuid}
+  header: {type: string}
+  body: {type: string}
+  status: 
+    $ref: 'ReminderStatus.yaml'
+  createdAt: {type: string, format: date-time}
+  validUntil: {type: string, format: date-time}
+  completedAt: {type: string, format: date-time}
