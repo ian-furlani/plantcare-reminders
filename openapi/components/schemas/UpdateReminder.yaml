@@ -1,6 +1,5 @@
 type: object
+title: UpdateReminder
 required: [status]
 properties:
   status: {type: string, enum: [completed, dismissed]}
-additionalProperties: false
-

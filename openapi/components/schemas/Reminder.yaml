@@ -1,4 +1,5 @@
 type: object
+title: Reminder
 required: [id, plantId, header, status, createdAt]
 properties:
   id: {type: string, format: uuid}
