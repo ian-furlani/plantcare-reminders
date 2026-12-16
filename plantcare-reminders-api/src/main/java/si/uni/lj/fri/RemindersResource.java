@@ -15,7 +15,8 @@ public class RemindersResource implements RemindersApi {
                 UUID.randomUUID(),
                 "Reminder header",
                 Reminder.StatusEnum.IN_PROGRESS,
-                OffsetDateTime.now()
+                OffsetDateTime.now(),
+                OffsetDateTime.now().plusDays(1)
         );
     }
 
@@ -27,14 +28,16 @@ public class RemindersResource implements RemindersApi {
                     UUID.randomUUID(),
                     "Reminder header 1",
                     Reminder.StatusEnum.IN_PROGRESS,
-                    OffsetDateTime.now()
+                    OffsetDateTime.now(),
+                    OffsetDateTime.now().plusDays(1)
                 ),
                new Reminder(
                     UUID.randomUUID(),
                     UUID.randomUUID(),
                     "Reminder header 2",
                     Reminder.StatusEnum.IN_PROGRESS,
-                    OffsetDateTime.now()
+                    OffsetDateTime.now(),
+                    OffsetDateTime.now().plusDays(1)
                 )
         );
     }
@@ -46,7 +49,8 @@ public class RemindersResource implements RemindersApi {
                 UUID.randomUUID(),
                 "Reminder header",
                 Reminder.StatusEnum.fromValue(updateReminder.getStatus().value()),
-                OffsetDateTime.now()
+                OffsetDateTime.now(),
+                OffsetDateTime.now().plusDays(1)
         );
     }
 }
