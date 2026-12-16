@@ -1,9 +1,9 @@
 type: object
 title: Reminder
-required: [id, plantId, header, status, createdAt]
+required: [id, plantOwnershipId, header, status, createdAt, validUntil]
 properties:
   id: {type: string, format: uuid}
-  plantId: {type: string, format: uuid}
+  plantOwnershipId: {type: string, format: uuid}
   header: {type: string}
   body: {type: string}
   status: 
