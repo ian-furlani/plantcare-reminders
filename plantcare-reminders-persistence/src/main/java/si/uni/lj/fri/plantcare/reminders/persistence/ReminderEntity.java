@@ -35,4 +35,68 @@ public class ReminderEntity {
 
     @Column(nullable = true, name = "completed_at")
     private OffsetDateTime completedAt;
+
+
+    public UUID getId() {
+        return id;
+    }
+    public void setId(UUID id) {
+        this.id = id;
+    }
+
+    public UUID getUserId() {
+        return userId;
+    }
+    public void setUserId(UUID userId) {
+        this.userId = userId;
+    }
+
+    public UUID getPlantOwnershipId() {
+        return plantOwnershipId;
+    }
+    public void setPlantOwnershipId(UUID plantOwnershipId) {
+        this.plantOwnershipId = plantOwnershipId;
+    }
+
+    public String getHeader() {
+        return header;
+    }
+    public void setHeader(String header) {
+        this.header = header;
+    }
+
+    public String getBody() {
+        return body;
+    }
+    public void setBody(String body) {
+        this.body = body;
+    }
+
+    public ReminderStatus getStatus() {
+        return status;
+    }    
+    public void setStatus(ReminderStatus status) {
+        this.status = status;
+    }
+
+    public OffsetDateTime getCreatedAt() {
+        return createdAt;
+    }
+    public void setCreatedAt(OffsetDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public OffsetDateTime getValidUntil() {
+        return validUntil;
+    }
+    public void setValidUntil(OffsetDateTime validUntil) {
+        this.validUntil = validUntil;
+    }
+
+    public OffsetDateTime getCompletedAt() {
+        return completedAt;
+    }
+    public void setCompletedAt(OffsetDateTime completedAt) {
+        this.completedAt = completedAt;
+    }
 }
