@@ -14,8 +14,8 @@ public class ReminderEntity {
     @Column(nullable = false, name = "user_id")
     private UUID userId;
 
-    @Column(nullable = false, name = "plant_id")
-    private UUID plantId;
+    @Column(nullable = false, name = "plant_ownership_id")
+    private UUID plantOwnershipId;
 
     @Column(nullable = false, name = "header")
     private String header;
