@@ -1,6 +1,6 @@
 get:
   tags: [reminders]
-  operationId: getReminders
+  operationId: listReminders
   summary: List all reminders sent to user
   parameters: 
     - name: status
