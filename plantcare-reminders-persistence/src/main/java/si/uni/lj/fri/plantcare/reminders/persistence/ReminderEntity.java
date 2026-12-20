@@ -33,8 +33,8 @@ public class ReminderEntity {
     @Column(nullable = false, name = "valid_until")
     private OffsetDateTime validUntil;
 
-    @Column(nullable = true, name = "completed_at")
-    private OffsetDateTime completedAt;
+    @Column(nullable = true, name = "resolves_at")
+    private OffsetDateTime resolvesAt;
 
 
     public UUID getId() {
@@ -93,10 +93,10 @@ public class ReminderEntity {
         this.validUntil = validUntil;
     }
 
-    public OffsetDateTime getCompletedAt() {
-        return completedAt;
+    public OffsetDateTime getResolvesAt() {
+        return resolvesAt;
     }
-    public void setCompletedAt(OffsetDateTime completedAt) {
-        this.completedAt = completedAt;
+    public void setResolvesAt(OffsetDateTime resolvesAt) {
+        this.resolvesAt = resolvesAt;
     }
 }

@@ -12,7 +12,6 @@ import java.time.OffsetDateTime;
 import java.util.UUID;
 import java.util.List;
 import java.util.NoSuchElementException;
-import java.lang.IllegalStateException;
 
 @ApplicationScoped
 public class RemindersService {
@@ -36,9 +35,8 @@ public class RemindersService {
         }
         reminder.setStatus(status);
         if (status != ReminderStatus.IN_PROGRESS) {
-            reminder.setCompletedAt(OffsetDateTime.now());
+            reminder.setResolvesAt(OffsetDateTime.now());
         }
         return reminder;
     }
-    
 }
