@@ -10,4 +10,4 @@ properties:
     $ref: 'ReminderStatus.yaml'
   createdAt: {type: string, format: date-time}
   validUntil: {type: string, format: date-time}
-  resolvesAt: {type: string, format: date-time}
+  resolvedAt: {type: string, format: date-time}

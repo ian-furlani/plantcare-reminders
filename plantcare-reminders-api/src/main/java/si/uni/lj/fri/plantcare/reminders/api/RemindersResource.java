@@ -74,7 +74,7 @@ public class RemindersResource implements RemindersApi {
                     reminder.getValidUntil()
                 );
         newReminder.setBody(reminder.getBody());
-        newReminder.setResolvesAt(reminder.getResolvesAt());
+        newReminder.setResolvedAt(reminder.getResolvedAt());
         return newReminder;
     }
 }

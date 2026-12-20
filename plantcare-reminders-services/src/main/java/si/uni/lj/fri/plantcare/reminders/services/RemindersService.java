@@ -50,7 +50,7 @@ public class RemindersService {
         }
         reminder.setStatus(status);
         if (status != ReminderStatus.IN_PROGRESS) {
-            reminder.setResolvesAt(OffsetDateTime.now());
+            reminder.setResolvedAt(OffsetDateTime.now());
         }
         return reminder;
     }
