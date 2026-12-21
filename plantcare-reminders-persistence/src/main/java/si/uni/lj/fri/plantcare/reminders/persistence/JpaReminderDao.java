@@ -1,0 +1,55 @@
+package si.uni.lj.fri.plantcare.reminders.persistence;
+
+import jakarta.inject.Inject;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.transaction.Transactional;
+
+import java.time.OffsetDateTime;
+import java.util.UUID;
+import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+
+import io.quarkus.panache.common.Sort;
+
+@ApplicationScoped
+public class JpaReminderDao implements ReminderDao {
+
+    @Inject
+    ReminderRepository reminders;
+
+    @Override
+    public List<Reminder> listReminders(UUID userId, UUID plantOwnershipId, ReminderStatus status) {
+        String query = "userId = :userId";
+        Map<String, Object> params = new HashMap<>();
+        params.put("userId", userId);
+        if (plantOwnershipId != null) {
+            query += " and plantOwnershipId = :plantOwnershipId";
+            params.put("plantOwnershipId", plantOwnershipId);
+        }
+        if (status != null) {
+            query += " and status = :status";
+            params.put("status", status);
+        }
+        return reminders.list(query, Sort.by("createdAt"), params).stream().map(re -> re.toDomain()).toList();
+    }
+
+    @Override
+    public Optional<Reminder> getReminder(UUID id) {
+        return reminders.findByIdOptional(id).map(re -> re.toDomain());
+    }
+
+    @Override
+    @Transactional
+    public Optional<Reminder> updateReminderStatus(UUID id, ReminderStatus status, OffsetDateTime resolvedAt) {
+        Optional<ReminderEntity> ore = reminders.findByIdOptional(id);
+        if (ore.isEmpty()) {
+            return Optional.empty();
+        }
+        ReminderEntity re = ore.orElseThrow();
+        re.setStatus(status);
+        re.setResolvedAt(resolvedAt);
+        return Optional.of(re.toDomain());
+    }
+}

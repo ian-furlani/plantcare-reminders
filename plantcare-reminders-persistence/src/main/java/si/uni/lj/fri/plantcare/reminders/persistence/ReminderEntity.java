@@ -99,4 +99,26 @@ public class ReminderEntity {
     public void setResolvedAt(OffsetDateTime resolvedAt) {
         this.resolvedAt = resolvedAt;
     }
+
+    static ReminderEntity fromDomain(Reminder r) {
+        ReminderEntity re = new ReminderEntity();
+        re.id = r.id();
+        re.userId = r.userId();
+        re.plantOwnershipId = r.plantOwnershipId();
+        re.createdAt = r.createdAt();
+        re.map(r);
+        return re;
+    }
+
+    void map(Reminder r) {
+        header = r.header();
+        body = r.body();
+        status = r.status();
+        validUntil = r.validUntil();
+        resolvedAt = r.resolvedAt();
+    }
+
+    Reminder toDomain() {
+        return new Reminder(id, userId, plantOwnershipId, header, body, status, createdAt, validUntil, resolvedAt);
+    }
 }

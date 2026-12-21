@@ -3,7 +3,6 @@ package si.uni.lj.fri.plantcare.reminders.api;
 import si.uni.lj.fri.plantcare.reminders.model.Reminder;
 import si.uni.lj.fri.plantcare.reminders.model.UpdateReminder;
 import si.uni.lj.fri.plantcare.reminders.services.RemindersService;
-import si.uni.lj.fri.plantcare.reminders.persistence.ReminderEntity;
 import si.uni.lj.fri.plantcare.reminders.persistence.ReminderStatus;
 
 import jakarta.inject.Inject;
@@ -14,7 +13,6 @@ import jakarta.ws.rs.core.Response;
 
 import java.util.List;
 import java.util.UUID;
-import java.util.ArrayList;
 import java.util.NoSuchElementException;
 
 public class RemindersResource implements RemindersApi {
@@ -23,7 +21,7 @@ public class RemindersResource implements RemindersApi {
     RemindersService reminders;
 
     // mock user id
-    UUID userId = UUID.randomUUID();
+    public static final UUID USER_ID = UUID.fromString("00000000-0000-0000-0000-000000000001");
 
     @Override
     public Reminder getReminder(UUID id) {
@@ -44,12 +42,7 @@ public class RemindersResource implements RemindersApi {
                 throw new BadRequestException("Unknown status: " + status);
             }
         }
-        List<ReminderEntity> listOfEntities = reminders.listReminders(userId, plantOwnershipId, newStatus);
-        List<Reminder> listOfReminders = new ArrayList<>();
-        for (ReminderEntity re : listOfEntities) {
-            listOfReminders.add(toDto(re));
-        }
-        return listOfReminders;
+        return reminders.listReminders(USER_ID, plantOwnershipId, newStatus).stream().map(r -> toDto(r)).toList();
     }
 
     @Override
@@ -64,17 +57,17 @@ public class RemindersResource implements RemindersApi {
         }
     }
 
-    private static Reminder toDto(ReminderEntity reminder) {
-        Reminder newReminder = new Reminder(
-                    reminder.getId(),
-                    reminder.getPlantOwnershipId(),
-                    reminder.getHeader(),
-                    Reminder.StatusEnum.valueOf(reminder.getStatus().name()),
-                    reminder.getCreatedAt(),
-                    reminder.getValidUntil()
+    private static Reminder toDto(si.uni.lj.fri.plantcare.reminders.persistence.Reminder reminder) {
+        Reminder dto = new Reminder(
+                    reminder.id(),
+                    reminder.plantOwnershipId(),
+                    reminder.header(),
+                    Reminder.StatusEnum.valueOf(reminder.status().name()),
+                    reminder.createdAt(),
+                    reminder.validUntil()
                 );
-        newReminder.setBody(reminder.getBody());
-        newReminder.setResolvedAt(reminder.getResolvedAt());
-        return newReminder;
+        dto.setBody(reminder.body());
+        dto.setResolvedAt(reminder.resolvedAt());
+        return dto;
     }
 }
