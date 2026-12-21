@@ -33,8 +33,8 @@ public class ReminderEntity {
     @Column(nullable = false, name = "valid_until")
     private OffsetDateTime validUntil;
 
-    @Column(nullable = true, name = "completed_at")
-    private OffsetDateTime completedAt;
+    @Column(nullable = true, name = "resolved_at")
+    private OffsetDateTime resolvedAt;
 
 
     public UUID getId() {
@@ -93,10 +93,32 @@ public class ReminderEntity {
         this.validUntil = validUntil;
     }
 
-    public OffsetDateTime getCompletedAt() {
-        return completedAt;
+    public OffsetDateTime getResolvedAt() {
+        return resolvedAt;
     }
-    public void setCompletedAt(OffsetDateTime completedAt) {
-        this.completedAt = completedAt;
+    public void setResolvedAt(OffsetDateTime resolvedAt) {
+        this.resolvedAt = resolvedAt;
+    }
+
+    static ReminderEntity fromDomain(Reminder r) {
+        ReminderEntity re = new ReminderEntity();
+        re.id = r.id();
+        re.userId = r.userId();
+        re.plantOwnershipId = r.plantOwnershipId();
+        re.createdAt = r.createdAt();
+        re.map(r);
+        return re;
+    }
+
+    void map(Reminder r) {
+        header = r.header();
+        body = r.body();
+        status = r.status();
+        validUntil = r.validUntil();
+        resolvedAt = r.resolvedAt();
+    }
+
+    Reminder toDomain() {
+        return new Reminder(id, userId, plantOwnershipId, header, body, status, createdAt, validUntil, resolvedAt);
     }
 }
