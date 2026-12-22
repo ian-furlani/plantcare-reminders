@@ -2,6 +2,8 @@ package si.uni.lj.fri.plantcare.reminders.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.never;
@@ -11,6 +13,7 @@ import static org.mockito.ArgumentMatchers.notNull;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -37,8 +40,8 @@ public class RemindersServiceTest {
     private final UUID testId = UUID.randomUUID();
     private final UUID testUserId = UUID.randomUUID();
     private final UUID testPlantOwnershipId = UUID.randomUUID();
-    private final String testHeader = "Water your monstera.";
-    private final String testBody = null;
+    private final String testHeader = "Water your monstera. ";
+    private final String testBody = "It is time to water your monstera. It has been ? days without water. ";
     private final ReminderStatus testStatus = ReminderStatus.IN_PROGRESS;
     private final OffsetDateTime testCreatedAt = OffsetDateTime.now();
     private final OffsetDateTime testValidUntil = OffsetDateTime.now().plusDays(1);
@@ -119,5 +122,23 @@ public class RemindersServiceTest {
         assertThrows(IllegalStateException.class, () -> service.updateReminderStatus(testId, testNewStatus));
 
         verify(reminderDao, never()).updateReminderStatus(any(), any(), any());
+    }
+
+    @Test
+    void testCreateReminder() {
+        service.createReminder(testUserId, testPlantOwnershipId, testHeader, testBody, testValidUntil);
+        
+        ArgumentCaptor<Reminder> reminder = ArgumentCaptor.forClass(Reminder.class);
+        verify(reminderDao).createReminder(reminder.capture());
+
+        assertNotNull(reminder.getValue().id());
+        assertEquals(testUserId, reminder.getValue().userId());
+        assertEquals(testPlantOwnershipId, reminder.getValue().plantOwnershipId());
+        assertEquals(testHeader, reminder.getValue().header());
+        assertEquals(testBody, reminder.getValue().body());
+        assertEquals(ReminderStatus.IN_PROGRESS, reminder.getValue().status());
+        assertNotNull(reminder.getValue().createdAt());
+        assertEquals(testValidUntil, reminder.getValue().validUntil());
+        assertNull(reminder.getValue().resolvedAt());
     }
 }

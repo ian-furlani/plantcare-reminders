@@ -12,4 +12,6 @@ public interface ReminderDao {
     List<Reminder> listReminders(UUID userId, UUID plantOwnershipId, ReminderStatus status);
 
     Optional<Reminder> updateReminderStatus(UUID id, ReminderStatus status, OffsetDateTime resolvedAt);
+
+    Reminder createReminder(Reminder r);
 }
