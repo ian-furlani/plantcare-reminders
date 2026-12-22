@@ -17,7 +17,7 @@ import io.quarkus.panache.common.Sort;
 public class JpaReminderDao implements ReminderDao {
 
     @Inject
-    ReminderRepository reminders;
+    ReminderRepository repo;
 
     @Override
     public List<Reminder> listReminders(UUID userId, UUID plantOwnershipId, ReminderStatus status) {
@@ -32,18 +32,18 @@ public class JpaReminderDao implements ReminderDao {
             query += " and status = :status";
             params.put("status", status);
         }
-        return reminders.list(query, Sort.by("createdAt"), params).stream().map(re -> re.toDomain()).toList();
+        return repo.list(query, Sort.by("createdAt"), params).stream().map(re -> re.toDomain()).toList();
     }
 
     @Override
     public Optional<Reminder> getReminder(UUID id) {
-        return reminders.findByIdOptional(id).map(re -> re.toDomain());
+        return repo.findByIdOptional(id).map(re -> re.toDomain());
     }
 
     @Override
     @Transactional
     public Optional<Reminder> updateReminderStatus(UUID id, ReminderStatus status, OffsetDateTime resolvedAt) {
-        Optional<ReminderEntity> ore = reminders.findByIdOptional(id);
+        Optional<ReminderEntity> ore = repo.findByIdOptional(id);
         if (ore.isEmpty()) {
             return Optional.empty();
         }
@@ -51,5 +51,13 @@ public class JpaReminderDao implements ReminderDao {
         re.setStatus(status);
         re.setResolvedAt(resolvedAt);
         return Optional.of(re.toDomain());
+    }
+
+    @Override
+    @Transactional
+    public Reminder createReminder(Reminder r) {
+        ReminderEntity re = ReminderEntity.fromDomain(r);
+        repo.persist(re);
+        return r;
     }
 }

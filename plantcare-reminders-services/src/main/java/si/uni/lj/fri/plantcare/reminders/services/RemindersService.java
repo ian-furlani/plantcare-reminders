@@ -18,14 +18,14 @@ import java.time.OffsetDateTime;
 public class RemindersService {
 
     @Inject
-    ReminderDao reminders;
+    ReminderDao reminderDao;
 
     public List<Reminder> listReminders(UUID userId, UUID plantOwnershipId, ReminderStatus status) {
-        return reminders.listReminders(userId, plantOwnershipId, status);
+        return reminderDao.listReminders(userId, plantOwnershipId, status);
     }
 
     public Reminder getReminder(UUID id) {
-        return reminders.getReminder(id).orElseThrow(() -> new NoSuchElementException("Reminder not found: " + id));
+        return reminderDao.getReminder(id).orElseThrow(() -> new NoSuchElementException("Reminder not found: " + id));
     }
 
     @Transactional
@@ -34,6 +34,22 @@ public class RemindersService {
         if (reminder.status() != ReminderStatus.IN_PROGRESS) {
             throw new IllegalStateException("Reminder is already: " + reminder.status());
         } 
-        return reminders.updateReminderStatus(id, status, OffsetDateTime.now()).orElseThrow();
+        return reminderDao.updateReminderStatus(id, status, OffsetDateTime.now()).orElseThrow();
+    }
+
+    @Transactional
+    public Reminder createReminder(UUID userId, UUID plantOwnershipId, String header, String body, OffsetDateTime validUntil) {
+        Reminder r = new Reminder(
+                UUID.randomUUID(),
+                userId,
+                plantOwnershipId, 
+                header, 
+                body, 
+                ReminderStatus.IN_PROGRESS,
+                OffsetDateTime.now(),
+                validUntil,
+                null
+                );
+        return reminderDao.createReminder(r);
     }
 }
