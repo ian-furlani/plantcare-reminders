@@ -126,12 +126,12 @@ public class RemindersServiceTest {
 
     @Test
     void testCreateReminder() {
-        service.createReminder(testUserId, testPlantOwnershipId, testHeader, testBody, testValidUntil);
+        service.createReminder(testId, testUserId, testPlantOwnershipId, testHeader, testBody, testValidUntil);
         
         ArgumentCaptor<Reminder> reminder = ArgumentCaptor.forClass(Reminder.class);
         verify(reminderDao).createReminder(reminder.capture());
 
-        assertNotNull(reminder.getValue().id());
+        assertEquals(testId, reminder.getValue().id());
         assertEquals(testUserId, reminder.getValue().userId());
         assertEquals(testPlantOwnershipId, reminder.getValue().plantOwnershipId());
         assertEquals(testHeader, reminder.getValue().header());
