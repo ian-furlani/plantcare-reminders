@@ -24,17 +24,17 @@ public class RemindersService {
         return reminderDao.listReminders(userId, plantOwnershipId, status);
     }
 
-    public Reminder getReminder(UUID id) {
-        return reminderDao.getReminder(id).orElseThrow(() -> new NoSuchElementException("Reminder not found: " + id));
+    public Reminder getReminder(UUID id, UUID userId) {
+        return reminderDao.getReminder(id, userId).orElseThrow(() -> new NoSuchElementException("Reminder not found: " + id));
     }
 
     @Transactional
-    public Reminder updateReminderStatus(UUID id, ReminderStatus status) {
-        Reminder reminder = getReminder(id);
+    public Reminder updateReminderStatus(UUID id, UUID userId, ReminderStatus status) {
+        Reminder reminder = getReminder(id, userId);
         if (reminder.status() != ReminderStatus.IN_PROGRESS) {
             throw new IllegalStateException("Reminder is already: " + reminder.status());
         } 
-        return reminderDao.updateReminderStatus(id, status, OffsetDateTime.now()).orElseThrow();
+        return reminderDao.updateReminderStatus(id, userId, status, OffsetDateTime.now()).orElseThrow();
     }
 
     @Transactional

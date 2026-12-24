@@ -26,7 +26,7 @@ public class RemindersResource implements RemindersApi {
     @Override
     public Reminder getReminder(UUID id) {
         try {
-            return toDto(reminders.getReminder(id));
+            return toDto(reminders.getReminder(id, USER_ID));
         } catch (NoSuchElementException e) {
             throw new NotFoundException(e.getMessage(), e);
         }
@@ -49,7 +49,7 @@ public class RemindersResource implements RemindersApi {
     public Reminder updateReminderStatus(UUID id, UpdateReminder updateReminder) {
         ReminderStatus newStatus = ReminderStatus.valueOf(updateReminder.getStatus().name());
         try {
-            return toDto(reminders.updateReminderStatus(id, newStatus));
+            return toDto(reminders.updateReminderStatus(id, USER_ID, newStatus));
         } catch (NoSuchElementException e) {
             throw new NotFoundException(e.getMessage(), e);
         } catch (IllegalStateException e) {

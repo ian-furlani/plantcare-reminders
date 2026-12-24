@@ -41,9 +41,16 @@ public class JpaReminderDao implements ReminderDao {
     }
 
     @Override
+    public Optional<Reminder> getReminder(UUID id, UUID userId) {
+        return repo.find("id = ?1 and userId = ?2", id, userId)
+            .firstResultOptional()
+            .map(re -> re.toDomain());
+    }
+
+    @Override
     @Transactional
-    public Optional<Reminder> updateReminderStatus(UUID id, ReminderStatus status, OffsetDateTime resolvedAt) {
-        Optional<ReminderEntity> ore = repo.findByIdOptional(id);
+    public Optional<Reminder> updateReminderStatus(UUID id, UUID userId, ReminderStatus status, OffsetDateTime resolvedAt) {
+        Optional<ReminderEntity> ore = repo.find("id = ?1 and userId = ?2", id, userId).firstResultOptional();
         if (ore.isEmpty()) {
             return Optional.empty();
         }

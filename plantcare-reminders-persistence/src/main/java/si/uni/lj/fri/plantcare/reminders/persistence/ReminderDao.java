@@ -9,9 +9,11 @@ public interface ReminderDao {
     
     Optional<Reminder> getReminder(UUID id);
 
+    Optional<Reminder> getReminder(UUID id, UUID userId);
+
     List<Reminder> listReminders(UUID userId, UUID plantOwnershipId, ReminderStatus status);
 
-    Optional<Reminder> updateReminderStatus(UUID id, ReminderStatus status, OffsetDateTime resolvedAt);
+    Optional<Reminder> updateReminderStatus(UUID id, UUID userId, ReminderStatus status, OffsetDateTime resolvedAt);
 
     Reminder createReminder(Reminder r);
 }
