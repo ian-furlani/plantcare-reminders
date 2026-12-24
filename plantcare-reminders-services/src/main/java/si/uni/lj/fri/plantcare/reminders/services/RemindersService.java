@@ -12,7 +12,7 @@ import java.util.UUID;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.time.OffsetDateTime;
-
+import java.util.Optional;
 
 @ApplicationScoped
 public class RemindersService {
@@ -38,9 +38,15 @@ public class RemindersService {
     }
 
     @Transactional
-    public Reminder createReminder(UUID userId, UUID plantOwnershipId, String header, String body, OffsetDateTime validUntil) {
+    public Reminder createReminder(UUID id, UUID userId, UUID plantOwnershipId, String header, String body, OffsetDateTime validUntil) {
+        
+        Optional<Reminder> checkReminder = reminderDao.getReminder(id);
+        if (!checkReminder.isEmpty()) {
+            return checkReminder.get();
+        }
+
         Reminder r = new Reminder(
-                UUID.randomUUID(),
+                id,
                 userId,
                 plantOwnershipId, 
                 header, 
