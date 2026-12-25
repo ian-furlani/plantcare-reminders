@@ -86,42 +86,42 @@ public class RemindersServiceTest {
 
     @Test 
     void testGetReminder() {
-        when(reminderDao.getReminder(testId))
+        when(reminderDao.getReminder(testId, testUserId))
             .thenReturn(Optional.of(testReminder));
 
-        Reminder reminder = service.getReminder(testId);
+        Reminder reminder = service.getReminder(testId, testUserId);
         
         assertEquals(testReminder, reminder);
     }
 
     @Test
     void testUpdateReminderStatus() {
-        when(reminderDao.updateReminderStatus(eq(testId), eq(testNewStatus), notNull()))
+        when(reminderDao.updateReminderStatus(eq(testId), eq(testUserId), eq(testNewStatus), notNull()))
             .thenReturn(Optional.of(testCompletedReminder));
-        when(reminderDao.getReminder(testId))
+        when(reminderDao.getReminder(testId, testUserId))
             .thenReturn(Optional.of(testReminder));
 
-        Reminder reminder = service.updateReminderStatus(testId, testNewStatus);
+        Reminder reminder = service.updateReminderStatus(testId, testUserId, testNewStatus);
 
         assertEquals(testCompletedReminder, reminder);
     }
 
     @Test
     void testGetReminderNotFound() {
-        when(reminderDao.getReminder(testId))
+        when(reminderDao.getReminder(testId, testUserId))
             .thenReturn(Optional.empty());
 
-        assertThrows(NoSuchElementException.class, () -> service.getReminder(testId));
+        assertThrows(NoSuchElementException.class, () -> service.getReminder(testId, testUserId));
     }
 
     @Test
     void testUpdateReminderStatusAlreadyResolved() {
-        when(reminderDao.getReminder(testId))
+        when(reminderDao.getReminder(testId, testUserId))
             .thenReturn(Optional.of(testCompletedReminder));
     
-        assertThrows(IllegalStateException.class, () -> service.updateReminderStatus(testId, testNewStatus));
+        assertThrows(IllegalStateException.class, () -> service.updateReminderStatus(testId, testUserId, testNewStatus));
 
-        verify(reminderDao, never()).updateReminderStatus(any(), any(), any());
+        verify(reminderDao, never()).updateReminderStatus(any(), any(), any(), any());
     }
 
     @Test
