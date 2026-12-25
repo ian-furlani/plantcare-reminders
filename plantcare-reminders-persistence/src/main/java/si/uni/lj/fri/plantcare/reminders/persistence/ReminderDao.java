@@ -16,4 +16,6 @@ public interface ReminderDao {
     Optional<Reminder> updateReminderStatus(UUID id, UUID userId, ReminderStatus status, OffsetDateTime resolvedAt);
 
     Reminder createReminder(Reminder r);
+
+    void updateRemindersTimeout();
 }

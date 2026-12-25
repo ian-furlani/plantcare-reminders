@@ -67,4 +67,10 @@ public class JpaReminderDao implements ReminderDao {
         repo.persist(re);
         return r;
     }
+
+    @Override
+    @Transactional
+    public void updateRemindersTimeout() {
+         repo.update("status = ?1 where status = ?2 and validUntil < ?3", ReminderStatus.TIMED_OUT, ReminderStatus.IN_PROGRESS, OffsetDateTime.now());
+    }
 }

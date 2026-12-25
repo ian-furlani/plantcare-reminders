@@ -3,6 +3,7 @@ package si.uni.lj.fri.plantcare.reminders.services;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import io.quarkus.scheduler.Scheduled;
 
 import si.uni.lj.fri.plantcare.reminders.persistence.ReminderDao;
 import si.uni.lj.fri.plantcare.reminders.persistence.ReminderStatus;
@@ -58,5 +59,11 @@ public class RemindersService {
                 null
                 );
         return reminderDao.createReminder(r);
+    }
+
+    @Transactional
+    @Scheduled(every = "5m")
+    public void updateRemindersTimeout() {
+        reminderDao.updateRemindersTimeout();
     }
 }
