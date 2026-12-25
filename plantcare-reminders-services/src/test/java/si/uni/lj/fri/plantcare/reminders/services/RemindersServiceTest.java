@@ -21,12 +21,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import si.uni.lj.fri.plantcare.reminders.persistence.ReminderDao;
 import si.uni.lj.fri.plantcare.reminders.persistence.Reminder;
 import si.uni.lj.fri.plantcare.reminders.persistence.ReminderStatus;
+import si.uni.lj.fri.plantcare.reminders.services.exceptions.NoSuchReminderException;
+import si.uni.lj.fri.plantcare.reminders.services.exceptions.StatusAlreadyChangedException;
 
 import java.util.UUID;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.NoSuchElementException;
 
 @ExtendWith(MockitoExtension.class)
 public class RemindersServiceTest {
@@ -111,7 +112,7 @@ public class RemindersServiceTest {
         when(reminderDao.getReminder(testId, testUserId))
             .thenReturn(Optional.empty());
 
-        assertThrows(NoSuchElementException.class, () -> service.getReminder(testId, testUserId));
+        assertThrows(NoSuchReminderException.class, () -> service.getReminder(testId, testUserId));
     }
 
     @Test
@@ -119,7 +120,7 @@ public class RemindersServiceTest {
         when(reminderDao.getReminder(testId, testUserId))
             .thenReturn(Optional.of(testCompletedReminder));
     
-        assertThrows(IllegalStateException.class, () -> service.updateReminderStatus(testId, testUserId, testNewStatus));
+        assertThrows(StatusAlreadyChangedException.class, () -> service.updateReminderStatus(testId, testUserId, testNewStatus));
 
         verify(reminderDao, never()).updateReminderStatus(any(), any(), any(), any());
     }

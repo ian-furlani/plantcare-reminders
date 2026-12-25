@@ -58,4 +58,50 @@ public class RemindersResourceTest {
         assertEquals(404, response.statusCode()); // returned 404
         assertEquals(ReminderStatus.IN_PROGRESS, service.getReminder(id, otherUser).status()); // didnt change status
     }
+
+    @Test
+    void testNoSuchReminderReturnsProblem() {
+        Response response = given().get(PATH, UUID.randomUUID());
+
+        assertEquals(404, response.statusCode());
+        assertEquals("application/problem+json", response.contentType());
+        assertEquals("404", response.jsonPath().getString("status"));
+        assertEquals("Reminder not found", response.jsonPath().getString("title"));
+    }
+
+    @Test 
+    void testStatusUpdateAlreadyReturnsConflict() {
+        UUID id = UUID.randomUUID();
+        service.createReminder(
+                id, 
+                RemindersResource.USER_ID,
+                UUID.randomUUID(),
+                "header",
+                null,
+                OffsetDateTime.now().plusDays(1));
+
+        Response response = given().contentType(ContentType.JSON).body("{\"status\":\"completed\"}").patch(PATH, id);
+        assertEquals(200, response.statusCode());
+        
+        response = given().contentType(ContentType.JSON).body("{\"status\":\"completed\"}").patch(PATH, id);
+        assertEquals(409, response.statusCode());
+        assertEquals("application/problem+json", response.contentType());
+        assertEquals("409", response.jsonPath().getString("status"));
+        assertEquals("Reminder status already changed", response.jsonPath().getString("title"));
+    }
+
+    @Test 
+    void testUnknownStatusReturnsBadRequest() {
+        UUID id = UUID.randomUUID();
+        service.createReminder(
+                id, 
+                RemindersResource.USER_ID,
+                UUID.randomUUID(),
+                "header",
+                null,
+                OffsetDateTime.now().plusDays(1));
+
+        Response response = given().contentType(ContentType.JSON).body("{\"status\":\"invalid-status\"}").patch(PATH, id);
+        assertEquals(400, response.statusCode());
+    }
 }
