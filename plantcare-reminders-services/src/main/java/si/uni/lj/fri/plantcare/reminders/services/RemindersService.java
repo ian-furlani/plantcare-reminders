@@ -7,10 +7,11 @@ import jakarta.transaction.Transactional;
 import si.uni.lj.fri.plantcare.reminders.persistence.ReminderDao;
 import si.uni.lj.fri.plantcare.reminders.persistence.ReminderStatus;
 import si.uni.lj.fri.plantcare.reminders.persistence.Reminder;
+import si.uni.lj.fri.plantcare.reminders.services.exceptions.NoSuchReminderException;
+import si.uni.lj.fri.plantcare.reminders.services.exceptions.StatusAlreadyChangedException;
 
 import java.util.UUID;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 
@@ -25,16 +26,16 @@ public class RemindersService {
     }
 
     public Reminder getReminder(UUID id, UUID userId) {
-        return reminderDao.getReminder(id, userId).orElseThrow(() -> new NoSuchElementException("Reminder not found: " + id));
+        return reminderDao.getReminder(id, userId).orElseThrow(() -> new NoSuchReminderException(id, userId));
     }
 
     @Transactional
     public Reminder updateReminderStatus(UUID id, UUID userId, ReminderStatus status) {
         Reminder reminder = getReminder(id, userId);
         if (reminder.status() != ReminderStatus.IN_PROGRESS) {
-            throw new IllegalStateException("Reminder is already: " + reminder.status());
+            throw new StatusAlreadyChangedException(reminder.status());
         } 
-        return reminderDao.updateReminderStatus(id, userId, status, OffsetDateTime.now()).orElseThrow();
+        return reminderDao.updateReminderStatus(id, userId, status, OffsetDateTime.now()).orElseThrow(() -> new NoSuchReminderException(id, userId));
     }
 
     @Transactional
