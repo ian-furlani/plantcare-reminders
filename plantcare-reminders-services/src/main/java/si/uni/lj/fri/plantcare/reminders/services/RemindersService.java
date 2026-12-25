@@ -35,7 +35,10 @@ public class RemindersService {
         Reminder reminder = getReminder(id, userId);
         if (reminder.status() != ReminderStatus.IN_PROGRESS) {
             throw new StatusAlreadyChangedException(reminder.status());
-        } 
+        }
+        if (reminder.validUntil().isBefore(OffsetDateTime.now())) {
+            throw new StatusAlreadyChangedException(ReminderStatus.TIMED_OUT);
+        }
         return reminderDao.updateReminderStatus(id, userId, status, OffsetDateTime.now()).orElseThrow(() -> new NoSuchReminderException(id, userId));
     }
 
@@ -62,7 +65,7 @@ public class RemindersService {
     }
 
     @Transactional
-    @Scheduled(every = "5m")
+    @Scheduled(every = "1m")
     public void updateRemindersTimeout() {
         reminderDao.updateRemindersTimeout();
     }
