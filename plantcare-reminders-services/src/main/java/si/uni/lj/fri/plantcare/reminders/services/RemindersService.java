@@ -3,6 +3,7 @@ package si.uni.lj.fri.plantcare.reminders.services;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import io.quarkus.scheduler.Scheduled;
 
 import si.uni.lj.fri.plantcare.reminders.persistence.ReminderDao;
 import si.uni.lj.fri.plantcare.reminders.persistence.ReminderStatus;
@@ -34,7 +35,10 @@ public class RemindersService {
         Reminder reminder = getReminder(id, userId);
         if (reminder.status() != ReminderStatus.IN_PROGRESS) {
             throw new StatusAlreadyChangedException(reminder.status());
-        } 
+        }
+        if (reminder.validUntil().isBefore(OffsetDateTime.now())) {
+            throw new StatusAlreadyChangedException(ReminderStatus.TIMED_OUT);
+        }
         return reminderDao.updateReminderStatus(id, userId, status, OffsetDateTime.now()).orElseThrow(() -> new NoSuchReminderException(id, userId));
     }
 
@@ -58,5 +62,11 @@ public class RemindersService {
                 null
                 );
         return reminderDao.createReminder(r);
+    }
+
+    @Transactional
+    @Scheduled(every = "1m")
+    public void updateRemindersTimeout() {
+        reminderDao.updateRemindersTimeout();
     }
 }

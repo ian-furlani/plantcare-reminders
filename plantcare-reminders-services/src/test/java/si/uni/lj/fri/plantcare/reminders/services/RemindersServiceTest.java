@@ -73,7 +73,17 @@ public class RemindersServiceTest {
             testValidUntil,
             testNewResolvedAt
             );
-
+    Reminder testExpiredReminder = new Reminder(
+            testId,
+            testUserId, 
+            testPlantOwnershipId,
+            testHeader, 
+            testBody, 
+            ReminderStatus.IN_PROGRESS,
+            testCreatedAt, 
+            OffsetDateTime.now().minusHours(1),
+            testResolvedAt
+            );
     @Test
     void testListReminders() {
         when(reminderDao.listReminders(testUserId, testPlantOwnershipId, testStatus))
@@ -105,6 +115,16 @@ public class RemindersServiceTest {
         Reminder reminder = service.updateReminderStatus(testId, testUserId, testNewStatus);
 
         assertEquals(testCompletedReminder, reminder);
+    }
+
+    @Test
+    void testUpdateReminderStatusExpired() {
+        when(reminderDao.getReminder(testId, testUserId))
+            .thenReturn(Optional.of(testExpiredReminder));
+
+        assertThrows(StatusAlreadyChangedException.class, () -> service.updateReminderStatus(testId, testUserId, testNewStatus));
+
+        verify(reminderDao, never()).updateReminderStatus(any(), any(), any(), any());
     }
 
     @Test
