@@ -47,6 +47,8 @@ public class RemindersServiceTest {
     private final OffsetDateTime testCreatedAt = OffsetDateTime.now();
     private final OffsetDateTime testValidUntil = OffsetDateTime.now().plusDays(1);
     private final OffsetDateTime testResolvedAt = null;
+    private final String testUserEmail = "test@test";
+    private final OffsetDateTime testEmailedAt = OffsetDateTime.now().minusHours(1);
     
     private final ReminderStatus testNewStatus = ReminderStatus.COMPLETED;
     private final OffsetDateTime testNewResolvedAt = OffsetDateTime.now().plusHours(1);
@@ -60,7 +62,9 @@ public class RemindersServiceTest {
             testStatus, 
             testCreatedAt,
             testValidUntil,
-            testResolvedAt
+            testResolvedAt,
+            testUserEmail,
+            testEmailedAt
             );
     Reminder testCompletedReminder = new Reminder(
             testId,
@@ -71,7 +75,9 @@ public class RemindersServiceTest {
             testNewStatus, 
             testCreatedAt,
             testValidUntil,
-            testNewResolvedAt
+            testNewResolvedAt,
+            testUserEmail,
+            testEmailedAt
             );
     Reminder testExpiredReminder = new Reminder(
             testId,
@@ -82,7 +88,9 @@ public class RemindersServiceTest {
             ReminderStatus.IN_PROGRESS,
             testCreatedAt, 
             OffsetDateTime.now().minusHours(1),
-            testResolvedAt
+            testResolvedAt,
+            testUserEmail,
+            testEmailedAt
             );
     @Test
     void testListReminders() {
@@ -147,7 +155,7 @@ public class RemindersServiceTest {
 
     @Test
     void testCreateReminder() {
-        service.createReminder(testId, testUserId, testPlantOwnershipId, testHeader, testBody, testValidUntil);
+        service.createReminder(testId, testUserId, testPlantOwnershipId, testHeader, testBody, testValidUntil, testUserEmail);
         
         ArgumentCaptor<Reminder> reminder = ArgumentCaptor.forClass(Reminder.class);
         verify(reminderDao).createReminder(reminder.capture());
@@ -161,5 +169,7 @@ public class RemindersServiceTest {
         assertNotNull(reminder.getValue().createdAt());
         assertEquals(testValidUntil, reminder.getValue().validUntil());
         assertNull(reminder.getValue().resolvedAt());
+        assertEquals(testUserEmail, reminder.getValue().userEmail());
+        assertNull(reminder.getValue().emailedAt());
     }
 }

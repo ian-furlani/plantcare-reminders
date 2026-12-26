@@ -43,7 +43,7 @@ public class RemindersService {
     }
 
     @Transactional
-    public Reminder createReminder(UUID id, UUID userId, UUID plantOwnershipId, String header, String body, OffsetDateTime validUntil) {
+    public Reminder createReminder(UUID id, UUID userId, UUID plantOwnershipId, String header, String body, OffsetDateTime validUntil, String userEmail) {
         
         Optional<Reminder> checkReminder = reminderDao.getReminder(id);
         if (!checkReminder.isEmpty()) {
@@ -59,6 +59,8 @@ public class RemindersService {
                 ReminderStatus.IN_PROGRESS,
                 OffsetDateTime.now(),
                 validUntil,
+                null,
+                userEmail,
                 null
                 );
         return reminderDao.createReminder(r);

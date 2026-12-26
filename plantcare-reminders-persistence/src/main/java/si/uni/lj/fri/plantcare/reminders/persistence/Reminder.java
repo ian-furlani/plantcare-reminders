@@ -12,5 +12,7 @@ public record Reminder(
         ReminderStatus status,
         OffsetDateTime createdAt,
         OffsetDateTime validUntil,
-        OffsetDateTime resolvedAt
+        OffsetDateTime resolvedAt,
+        String userEmail,
+        OffsetDateTime emailedAt
         ) {}

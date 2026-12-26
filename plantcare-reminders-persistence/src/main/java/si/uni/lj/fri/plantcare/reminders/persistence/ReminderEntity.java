@@ -36,6 +36,11 @@ public class ReminderEntity {
     @Column(nullable = true, name = "resolved_at")
     private OffsetDateTime resolvedAt;
 
+    @Column(nullable = true, name = "user_email")
+    private String userEmail;
+    
+    @Column(nullable = true, name = "emailed_at")
+    private OffsetDateTime emailedAt;
 
     public UUID getId() {
         return id;
@@ -100,12 +105,27 @@ public class ReminderEntity {
         this.resolvedAt = resolvedAt;
     }
 
+    public String getUserEmail() {
+        return userEmail;
+    }
+    public void setUserEmail(String userEmail) {
+        this.userEmail = userEmail;
+    }
+
+    public OffsetDateTime getEmailedAt() {
+        return emailedAt;
+    }
+    public void setEmailedAt(OffsetDateTime emailedAt) {
+        this.emailedAt = emailedAt;
+    }
+
     static ReminderEntity fromDomain(Reminder r) {
         ReminderEntity re = new ReminderEntity();
         re.id = r.id();
         re.userId = r.userId();
         re.plantOwnershipId = r.plantOwnershipId();
         re.createdAt = r.createdAt();
+        re.userEmail = r.userEmail();
         re.map(r);
         return re;
     }
@@ -116,9 +136,10 @@ public class ReminderEntity {
         status = r.status();
         validUntil = r.validUntil();
         resolvedAt = r.resolvedAt();
+        emailedAt = r.emailedAt();
     }
 
     Reminder toDomain() {
-        return new Reminder(id, userId, plantOwnershipId, header, body, status, createdAt, validUntil, resolvedAt);
+        return new Reminder(id, userId, plantOwnershipId, header, body, status, createdAt, validUntil, resolvedAt, userEmail, emailedAt);
     }
 }
