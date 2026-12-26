@@ -26,23 +26,24 @@ public class ReminderTimeoutTest {
     @Test
     void testReminderTimeout() {
         OffsetDateTime now = OffsetDateTime.now();
+        String testEmail = "test@test";
 
         UUID expiredCompletedId = UUID.randomUUID();
-        create(expiredCompletedId, ReminderStatus.COMPLETED, now.minusHours(1));
+        create(expiredCompletedId, ReminderStatus.COMPLETED, now.minusHours(1), testEmail);
         UUID expiredDismissedId = UUID.randomUUID();
-        create(expiredDismissedId, ReminderStatus.DISMISSED, now.minusHours(1));
+        create(expiredDismissedId, ReminderStatus.DISMISSED, now.minusHours(1), testEmail);
         UUID expiredTimedoutId = UUID.randomUUID();
-        create(expiredTimedoutId, ReminderStatus.TIMED_OUT, now.minusHours(1));
+        create(expiredTimedoutId, ReminderStatus.TIMED_OUT, now.minusHours(1), testEmail);
         UUID expiredInProgressId = UUID.randomUUID();
-        create(expiredInProgressId, ReminderStatus.IN_PROGRESS, now.minusHours(1));
+        create(expiredInProgressId, ReminderStatus.IN_PROGRESS, now.minusHours(1), testEmail);
         UUID validCompletedId = UUID.randomUUID();
-        create(validCompletedId, ReminderStatus.COMPLETED, now.plusHours(1));
+        create(validCompletedId, ReminderStatus.COMPLETED, now.plusHours(1), testEmail);
         UUID validDismissedId = UUID.randomUUID();
-        create(validDismissedId, ReminderStatus.DISMISSED, now.plusHours(1));
+        create(validDismissedId, ReminderStatus.DISMISSED, now.plusHours(1), testEmail);
         UUID validTimedoutId = UUID.randomUUID();
-        create(validTimedoutId, ReminderStatus.TIMED_OUT, now.plusHours(1));
+        create(validTimedoutId, ReminderStatus.TIMED_OUT, now.plusHours(1), testEmail);
         UUID validInProgressId = UUID.randomUUID();
-        create(validInProgressId, ReminderStatus.IN_PROGRESS, now.plusHours(1));
+        create(validInProgressId, ReminderStatus.IN_PROGRESS, now.plusHours(1), testEmail);
 
         service.updateRemindersTimeout();
 
@@ -56,7 +57,7 @@ public class ReminderTimeoutTest {
         assertEquals(ReminderStatus.IN_PROGRESS, reminderDao.getReminder(validInProgressId).orElseThrow().status());
     }
 
-    private void create(UUID id, ReminderStatus status, OffsetDateTime validUntil) {
+    private void create(UUID id, ReminderStatus status, OffsetDateTime validUntil, String userEmail) {
         reminderDao.createReminder(new Reminder(
             id,
             UUID.randomUUID(),
@@ -66,6 +67,8 @@ public class ReminderTimeoutTest {
             status,
             OffsetDateTime.now(),
             validUntil,
+            null,
+            userEmail,
             null
         ));
     }

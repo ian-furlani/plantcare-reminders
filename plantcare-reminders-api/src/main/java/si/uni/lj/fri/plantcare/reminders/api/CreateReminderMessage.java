@@ -14,4 +14,5 @@ public record CreateReminderMessage(
         @NotNull UUID plantOwnershipId,
         @NotBlank @Size(max = 255) String header, 
         String body, 
-        @NotNull @Future OffsetDateTime validUntil) {}
+        @NotNull @Future OffsetDateTime validUntil,
+        @Size(max = 255) String userEmail) {}

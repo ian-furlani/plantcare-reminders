@@ -30,7 +30,7 @@ public class ReminderConsumer {
             throw new ConstraintViolationException(violations);
         }
 
-        service.createReminder(rm.id(), rm.userId(), rm.plantOwnershipId(), rm.header(), rm.body(), rm.validUntil());
+        service.createReminder(rm.id(), rm.userId(), rm.plantOwnershipId(), rm.header(), rm.body(), rm.validUntil(), rm.userEmail());
     }
     
 }

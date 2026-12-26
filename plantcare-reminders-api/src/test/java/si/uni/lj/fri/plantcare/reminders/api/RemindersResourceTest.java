@@ -1,62 +1,80 @@
 package si.uni.lj.fri.plantcare.reminders.api;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static io.restassured.RestAssured.given;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import io.quarkus.test.junit.QuarkusTest;
-import jakarta.inject.Inject;
-import java.time.OffsetDateTime;
-import java.util.UUID;
-import org.junit.jupiter.api.Test;
-import si.uni.lj.fri.plantcare.reminders.services.RemindersService;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
+
+import jakarta.inject.Inject;
+
+import org.junit.jupiter.api.Test;
+
 import si.uni.lj.fri.plantcare.reminders.persistence.ReminderStatus;
+import si.uni.lj.fri.plantcare.reminders.services.RemindersService;
+
+import java.time.OffsetDateTime;
+import java.util.UUID;
 
 @QuarkusTest
 public class RemindersResourceTest {
 
-  private static final String PATH = "/v1/users/reminders/{id}";
+    private static final String PATH = "/v1/users/reminders/{id}";
 
-  @Inject RemindersService service;
+    @Inject RemindersService service;
 
-  @Test
-  void usersReminderIsAccessible() {
-    UUID id = UUID.randomUUID();
-    service.createReminder(
-        id,
-        RemindersResource.USER_ID,
-        UUID.randomUUID(),
-        "header",
-        null,
-        OffsetDateTime.now().plusDays(1));
+    private final String testEmail = "test@email.com";
 
-    Response response = given().get(PATH, id);
-    assertEquals(200, response.statusCode()); // returned 200
+    @Test
+    void usersReminderIsAccessible() {
+        UUID id = UUID.randomUUID();
+        service.createReminder(
+                id,
+                RemindersResource.USER_ID,
+                UUID.randomUUID(),
+                "header",
+                null,
+                OffsetDateTime.now().plusDays(1),
+                testEmail);
 
-    response = given().contentType(ContentType.JSON).body("{\"status\":\"completed\"}").patch(PATH, id);
-    assertEquals(200, response.statusCode()); // returned 200
-    assertEquals("completed", response.jsonPath().getString("status")); // changed status correctly
-  }
+        Response response = given().get(PATH, id);
+        assertEquals(200, response.statusCode()); // returned 200
+
+        response =
+                given().contentType(ContentType.JSON)
+                        .body("{\"status\":\"completed\"}")
+                        .patch(PATH, id);
+        assertEquals(200, response.statusCode()); // returned 200
+        assertEquals(
+                "completed", response.jsonPath().getString("status")); // changed status correctly
+    }
 
     @Test
     void otherUsersReminderNotAccessible() {
         UUID id = UUID.randomUUID();
         UUID otherUser = UUID.randomUUID();
         service.createReminder(
-                id, 
+                id,
                 otherUser,
                 UUID.randomUUID(),
                 "header",
                 null,
-                OffsetDateTime.now().plusDays(1));
-        
+                OffsetDateTime.now().plusDays(1),
+                testEmail);
+
         Response response = given().get(PATH, id);
         assertEquals(404, response.statusCode()); // returned 404
-        
-        response = given().contentType(ContentType.JSON).body("{\"status\":\"completed\"}").patch(PATH, id);
+
+        response =
+                given().contentType(ContentType.JSON)
+                        .body("{\"status\":\"completed\"}")
+                        .patch(PATH, id);
         assertEquals(404, response.statusCode()); // returned 404
-        assertEquals(ReminderStatus.IN_PROGRESS, service.getReminder(id, otherUser).status()); // didnt change status
+        assertEquals(
+                ReminderStatus.IN_PROGRESS,
+                service.getReminder(id, otherUser).status()); // didnt change status
     }
 
     @Test
@@ -69,39 +87,50 @@ public class RemindersResourceTest {
         assertEquals("Reminder not found", response.jsonPath().getString("title"));
     }
 
-    @Test 
+    @Test
     void testStatusUpdateAlreadyReturnsConflict() {
         UUID id = UUID.randomUUID();
         service.createReminder(
-                id, 
+                id,
                 RemindersResource.USER_ID,
                 UUID.randomUUID(),
                 "header",
                 null,
-                OffsetDateTime.now().plusDays(1));
+                OffsetDateTime.now().plusDays(1),
+                testEmail);
 
-        Response response = given().contentType(ContentType.JSON).body("{\"status\":\"completed\"}").patch(PATH, id);
+        Response response =
+                given().contentType(ContentType.JSON)
+                        .body("{\"status\":\"completed\"}")
+                        .patch(PATH, id);
         assertEquals(200, response.statusCode());
-        
-        response = given().contentType(ContentType.JSON).body("{\"status\":\"completed\"}").patch(PATH, id);
+
+        response =
+                given().contentType(ContentType.JSON)
+                        .body("{\"status\":\"completed\"}")
+                        .patch(PATH, id);
         assertEquals(409, response.statusCode());
         assertEquals("application/problem+json", response.contentType());
         assertEquals("409", response.jsonPath().getString("status"));
         assertEquals("Reminder status already changed", response.jsonPath().getString("title"));
     }
 
-    @Test 
+    @Test
     void testUnknownStatusReturnsBadRequest() {
         UUID id = UUID.randomUUID();
         service.createReminder(
-                id, 
+                id,
                 RemindersResource.USER_ID,
                 UUID.randomUUID(),
                 "header",
                 null,
-                OffsetDateTime.now().plusDays(1));
+                OffsetDateTime.now().plusDays(1),
+                testEmail);
 
-        Response response = given().contentType(ContentType.JSON).body("{\"status\":\"invalid-status\"}").patch(PATH, id);
+        Response response =
+                given().contentType(ContentType.JSON)
+                        .body("{\"status\":\"invalid-status\"}")
+                        .patch(PATH, id);
         assertEquals(400, response.statusCode());
     }
 }
