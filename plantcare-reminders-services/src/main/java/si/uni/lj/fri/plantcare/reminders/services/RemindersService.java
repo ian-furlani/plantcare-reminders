@@ -90,7 +90,7 @@ public class RemindersService {
                 mailer.send(Mail.withText(r.userEmail(), r.header(), body));
                 reminderDao.updateEmailed(r.id()); // mark as sent
             } catch (Exception e) {
-                System.err.printf("Failed to send reminder %s to email %s%n", r.id(), r.userEmail(), e);
+                System.err.printf("Failed to send reminder %s to email %s; %s%n", r.id(), r.userEmail(), e);
             }
         }
     }
