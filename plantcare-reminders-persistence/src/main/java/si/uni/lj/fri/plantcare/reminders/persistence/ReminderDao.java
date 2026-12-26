@@ -18,4 +18,8 @@ public interface ReminderDao {
     Reminder createReminder(Reminder r);
 
     void updateRemindersTimeout();
+
+    void updateEmailed(UUID id);
+
+    List<Reminder> listRemindersToEmail();
 }

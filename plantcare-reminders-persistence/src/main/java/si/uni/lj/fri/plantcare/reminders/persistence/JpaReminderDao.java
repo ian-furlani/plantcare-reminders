@@ -73,4 +73,17 @@ public class JpaReminderDao implements ReminderDao {
     public void updateRemindersTimeout() {
          repo.update("status = ?1, resolvedAt = ?2 where status = ?3 and validUntil < ?4", ReminderStatus.TIMED_OUT, OffsetDateTime.now(), ReminderStatus.IN_PROGRESS, OffsetDateTime.now());
     }
+
+    @Override
+    @Transactional
+    public void updateEmailed(UUID id) {
+        repo.update("emailedAt = ?1 where id = ?2", OffsetDateTime.now(), id);
+    }
+
+    @Override
+    public List<Reminder> listRemindersToEmail() {
+        return repo.list("userEmail is not null and emailedAt is null and status = ?1 and validUntil > ?2", 
+                ReminderStatus.IN_PROGRESS, OffsetDateTime.now())
+            .stream().map(re -> re.toDomain()).toList();
+    }
 }
