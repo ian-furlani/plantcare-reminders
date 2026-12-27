@@ -17,6 +17,8 @@ get:
             $ref: '../components/schemas/Reminder.yaml'
     '400':
       $ref: '../components/responses/BadRequest.yaml'
+    '401':
+      $ref: '../components/responses/Unauthorized.yaml'
     '404':
       $ref: '../components/responses/NotFound.yaml'
 patch:
@@ -38,6 +40,8 @@ patch:
             $ref: '../components/schemas/Reminder.yaml'
     '400': 
       $ref: '../components/responses/BadRequest.yaml'
+    '401':
+      $ref: '../components/responses/Unauthorized.yaml'
     '404': 
       $ref: '../components/responses/NotFound.yaml'
     '409':
