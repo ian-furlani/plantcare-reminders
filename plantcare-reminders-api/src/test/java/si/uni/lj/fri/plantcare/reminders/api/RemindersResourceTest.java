@@ -7,6 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
+import io.quarkus.test.security.TestSecurity;
+import io.quarkus.test.security.oidc.Claim;
+import io.quarkus.test.security.oidc.OidcSecurity;
 
 import jakarta.inject.Inject;
 
@@ -19,20 +22,24 @@ import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @QuarkusTest
+@TestSecurity(user = "test")
+@OidcSecurity(claims = @Claim(key = "sub", value = RemindersResourceTest.TEST_USER))
 public class RemindersResourceTest {
 
+    static final String TEST_USER = "00000000-0000-0000-0000-000000000001";
+
+    private static final UUID TEST_USER_ID = UUID.fromString(TEST_USER);
     private static final String PATH = "/v1/users/reminders/{id}";
+    private static final String testEmail = "test@email.com";
 
     @Inject RemindersService service;
-
-    private final String testEmail = "test@email.com";
 
     @Test
     void usersReminderIsAccessible() {
         UUID id = UUID.randomUUID();
         service.createReminder(
                 id,
-                RemindersResource.USER_ID,
+                TEST_USER_ID,
                 UUID.randomUUID(),
                 "header",
                 null,
@@ -92,7 +99,7 @@ public class RemindersResourceTest {
         UUID id = UUID.randomUUID();
         service.createReminder(
                 id,
-                RemindersResource.USER_ID,
+                TEST_USER_ID,
                 UUID.randomUUID(),
                 "header",
                 null,
@@ -120,7 +127,7 @@ public class RemindersResourceTest {
         UUID id = UUID.randomUUID();
         service.createReminder(
                 id,
-                RemindersResource.USER_ID,
+                TEST_USER_ID,
                 UUID.randomUUID(),
                 "header",
                 null,

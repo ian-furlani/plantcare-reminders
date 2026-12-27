@@ -11,8 +11,17 @@ servers:
 tags:
   - name: reminders
     description: Plantcare reminders
+security:
+  - bearerAuth: []
 paths:
   /users/reminders:
     $ref: 'paths/reminders.yaml'
   /users/reminders/{reminder-id}:
     $ref: 'paths/reminders-id.yaml'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

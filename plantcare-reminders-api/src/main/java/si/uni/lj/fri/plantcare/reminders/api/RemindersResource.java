@@ -11,21 +11,29 @@ import jakarta.ws.rs.BadRequestException;
 import java.util.List;
 import java.util.UUID;
 
+import org.eclipse.microprofile.jwt.JsonWebToken;
+
+import io.quarkus.security.Authenticated;
+
+@Authenticated
 public class RemindersResource implements RemindersApi {
 
     @Inject
     RemindersService service;
 
-    // mock user id
-    public static final UUID USER_ID = UUID.fromString("00000000-0000-0000-0000-000000000001");
+    @Inject
+    JsonWebToken jwt;
 
     @Override
     public Reminder getReminder(UUID id) {
-        return toDto(service.getReminder(id, USER_ID));
+        UUID userId = UUID.fromString(jwt.getClaim("sub"));
+        return toDto(service.getReminder(id, userId));
     }
 
     @Override
     public List<Reminder> listReminders(String status, UUID plantOwnershipId) {
+        UUID userId = UUID.fromString(jwt.getClaim("sub"));
+
         ReminderStatus newStatus = null;
         if (status != null) {
             try {
@@ -34,13 +42,15 @@ public class RemindersResource implements RemindersApi {
                 throw new BadRequestException("Unknown status: " + status);
             }
         }
-        return service.listReminders(USER_ID, plantOwnershipId, newStatus).stream().map(r -> toDto(r)).toList();
+        return service.listReminders(userId, plantOwnershipId, newStatus).stream().map(r -> toDto(r)).toList();
     }
 
     @Override
     public Reminder updateReminderStatus(UUID id, UpdateReminder updateReminder) {
+        UUID userId = UUID.fromString(jwt.getClaim("sub"));
+
         ReminderStatus newStatus = ReminderStatus.valueOf(updateReminder.getStatus().name());
-        return toDto(service.updateReminderStatus(id, USER_ID, newStatus));
+        return toDto(service.updateReminderStatus(id, userId, newStatus));
     }
 
     private static Reminder toDto(si.uni.lj.fri.plantcare.reminders.persistence.Reminder reminder) {
