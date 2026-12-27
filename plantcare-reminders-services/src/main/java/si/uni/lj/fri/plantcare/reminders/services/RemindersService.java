@@ -4,6 +4,8 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import io.quarkus.scheduler.Scheduled;
+import io.quarkus.mailer.Mailer;
+import io.quarkus.mailer.Mail;
 
 import si.uni.lj.fri.plantcare.reminders.persistence.ReminderDao;
 import si.uni.lj.fri.plantcare.reminders.persistence.ReminderStatus;
@@ -21,6 +23,10 @@ public class RemindersService {
 
     @Inject
     ReminderDao reminderDao;
+
+    @Inject
+    Mailer mailer;
+
 
     public List<Reminder> listReminders(UUID userId, UUID plantOwnershipId, ReminderStatus status) {
         return reminderDao.listReminders(userId, plantOwnershipId, status);
@@ -70,5 +76,22 @@ public class RemindersService {
     @Scheduled(every = "1m")
     public void updateRemindersTimeout() {
         reminderDao.updateRemindersTimeout();
+    }
+
+    @Scheduled(every = "1m", concurrentExecution = Scheduled.ConcurrentExecution.SKIP) // if previous still going skip next
+    public void sendEmails() {
+        List<Reminder> reminders = reminderDao.listRemindersToEmail();
+        for (Reminder r : reminders) {
+            try {
+                String body = r.body();
+                if (body == null) {
+                    body = "";
+                }
+                mailer.send(Mail.withText(r.userEmail(), r.header(), body));
+                reminderDao.updateEmailed(r.id()); // mark as sent
+            } catch (Exception e) {
+                System.err.printf("Failed to send reminder %s to email %s; %s%n", r.id(), r.userEmail(), e);
+            }
+        }
     }
 }
