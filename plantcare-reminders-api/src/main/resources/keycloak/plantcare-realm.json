@@ -744,7 +744,6 @@
       "enabled": true,
       "alwaysDisplayInConsole": false,
       "clientAuthenticatorType": "client-secret",
-      "secret": "LPejPABcDmZKEgn8I228YYhhpZkvdLHm7a54nxMl2d76uS2lAVxCcZxnM5q60ICqNvjYoNyisq4lYkWAtI0bSO",
       "redirectUris": [
         "http://localhost:8080/*",
         "http://localhost:8180/*"
@@ -759,7 +758,7 @@
       "implicitFlowEnabled": false,
       "directAccessGrantsEnabled": true,
       "serviceAccountsEnabled": false,
-      "publicClient": false,
+      "publicClient": true,
       "frontchannelLogout": true,
       "protocol": "openid-connect",
       "attributes": {
